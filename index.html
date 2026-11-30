@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>AthleteOS</title>
+<meta name="description" content="AthleteOS : suivi de tes performances sportives, 100 % hors ligne.">
+<meta name="theme-color" content="#12100E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AthleteOS">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>
+// Thème appliqué avant le premier rendu : aucun flash d'un mauvais thème.
+try{var p=localStorage.getItem('athleteos.theme')||'auto';var t=p==='arene'?'arene':p==='terrain'?'terrain':(matchMedia('(prefers-color-scheme: dark)').matches?'arene':'terrain');document.documentElement.dataset.skin=t;var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='arene'?'#12100E':'#F7F4EE'}catch(e){document.documentElement.dataset.skin='arene'}
+</script>
+<link rel="preload" href="fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--g1)"/><stop offset="1" style="stop-color:var(--g2)"/></linearGradient></defs></svg>
+<div id="app"></div>
+<div id="sheet-root"></div>
+<div id="toast-root" aria-live="polite"></div>
+<noscript><p style="padding:24px;font-family:sans-serif">AthleteOS a besoin de JavaScript.</p></noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
