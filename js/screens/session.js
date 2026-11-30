@@ -4,7 +4,7 @@ import * as L from '../logic.js';
 import { esc, I, chip, haptic, openSheet, toast, navigate } from '../ui.js';
 
 /** Séance rapide : ≤ 5 taps, préremplie avec la dernière séance, brouillon sauvegardé en continu. */
-export function openSessionSheet({ template = null, edit = null } = {}) {
+export function openSessionSheet({ template = null, edit = null, planId = null } = {}) {
   const last = store.getSetting('lastSession', { type: 'tirs', duration: 45, rpe: 6 });
   const draft = !edit && !template ? store.getSetting('sessionDraft', null) : null;
   const fresh = draft && Date.now() - draft.t < 12 * 3600e3 ? draft : null;
@@ -33,9 +33,9 @@ export function openSessionSheet({ template = null, edit = null } = {}) {
       dur: (el) => { st.duration = Math.min(600, Math.max(5, st.duration + Number(el.dataset.d))); haptic(6); redraw(); },
       rpe: (el) => { st.rpe = Number(el.dataset.n); haptic(8); redraw(); },
       save: () => {
-        const rec = L.saveSession({ id: edit?.id, at: st.at, type: st.type, duration: st.duration, rpe: st.rpe, notes: st.notes, templateId: template?.id });
+        const rec = L.saveSession({ id: edit?.id, at: st.at, type: st.type, duration: st.duration, rpe: st.rpe, notes: st.notes, templateId: template?.id, planId });
         saved = true; store.setSetting('sessionDraft', null); ctl.close();
-        toast(`Séance enregistrée · charge ${D.load(rec)}`, { ms: 3500, undo: edit ? null : () => { store.del('sessions', rec.id); } });
+        toast(`Séance enregistrée · charge ${D.load(rec)}`, { ms: 3500, undo: edit ? null : () => { L.unlinkSession(rec.id); store.del('sessions', rec.id); } });
       },
     },
   });

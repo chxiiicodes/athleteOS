@@ -1,9 +1,9 @@
 // Service worker : l'app complète est mise en cache, elle fonctionne sans réseau.
-const VERSION = 'athleteos-v2';
+const VERSION = 'athleteos-v3';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/db.js', 'js/domain.js', 'js/logic.js', 'js/theme.js', 'js/ui.js',
-  'js/screens/welcome.js', 'js/screens/home.js', 'js/screens/shots.js', 'js/screens/session.js', 'js/screens/training.js', 'js/screens/checkin.js',
+  'js/screens/welcome.js', 'js/screens/home.js', 'js/screens/shots.js', 'js/screens/session.js', 'js/screens/training.js', 'js/screens/checkin.js', 'js/screens/plan.js',
   'js/screens/tests.js', 'js/screens/recovery.js', 'js/screens/goals.js', 'js/screens/stats.js', 'js/screens/settings.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png',
   'fonts/barlow-condensed-latin-600-normal.woff2', 'fonts/barlow-condensed-latin-700-normal.woff2',

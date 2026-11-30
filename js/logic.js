@@ -15,6 +15,8 @@ export const wellnessOn = (day) => store.all('wellness').find((w) => w.day === d
 export const pains = () => store.all('pains').slice().sort(byAt);
 export const exercises = () => store.all('exercises').slice().sort((a, b) => a.name.localeCompare(b.name, 'fr'));
 export const templates = () => store.all('templates').slice().sort((a, b) => a.createdAt - b.createdAt);
+export const plans = () => store.all('plans').slice().sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : a.createdAt - b.createdAt));
+export const planName = (p) => p.name || (D.SESSION_TYPES.find((x) => x[0] === p.type)?.[1] || 'Séance');
 export const goals = () => store.all('goals').slice().sort((a, b) => b.createdAt - a.createdAt);
 export const activeGoals = () => goals().filter((g) => g.status === 'active');
 export const testStats = (t) => D.testStats(resultsOf(t.id), t);
@@ -72,9 +74,14 @@ export function finishSeries(s) {
 }
 
 // ---------- Séances ----------
-export function saveSession({ id, at, type, duration, rpe, notes, templateId }) {
+export function saveSession({ id, at, type, duration, rpe, notes, templateId, planId }) {
   const rec = store.put('sessions', { ...(id ? store.get('sessions', id) : {}), at: at ?? Date.now(), type, duration: Math.max(5, Math.round(duration)), rpe: Math.min(10, Math.max(1, Math.round(rpe))), notes: (notes || '').trim(), templateId: templateId || null });
   store.setSetting('lastSession', { type: rec.type, duration: rec.duration, rpe: rec.rpe });
+  if (!id) { // lie la séance à sa programmation (choisie, ou du même jour et du même type)
+    const day = D.dayKey(rec.at);
+    const plan = planId ? store.get('plans', planId) : plans().find((p) => !p.sessionId && p.day === day && p.type === rec.type);
+    if (plan && !plan.sessionId) store.put('plans', { ...plan, sessionId: rec.id });
+  }
   return rec;
 }
 
@@ -89,3 +96,6 @@ export function removeWithUndo(kind, id, label) {
   const { restore } = store.cascade(kind, id);
   toast(label, { undo: () => restore() });
 }
+
+export function addPlan({ day, type, duration, rpe, name }) { return store.put('plans', { day, type, duration: Math.max(5, Math.round(duration)), rpe: Math.min(10, Math.max(1, Math.round(rpe))), name: name || '', sessionId: null }); }
+export function unlinkSession(sessionId) { store.all('plans').filter((p) => p.sessionId === sessionId).forEach((p) => store.put('plans', { ...p, sessionId: null })); }

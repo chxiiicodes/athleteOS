@@ -153,7 +153,7 @@ export function painAdvice(pains, now) {
 }
 
 // ---------- Export / import ----------
-export const COLS = ['sessions', 'shotSeries', 'exercises', 'templates', 'tests', 'testResults', 'wellness', 'pains', 'goals'];
+export const COLS = ['sessions', 'shotSeries', 'exercises', 'templates', 'tests', 'testResults', 'wellness', 'pains', 'goals', 'plans'];
 const q = (v) => { const s = String(v ?? ''); return /[",;\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 export function sessionsCsv(sessions) {
   const rows = [['date', 'heure', 'type', 'durée (min)', 'RPE', 'charge', 'notes']];
@@ -186,3 +186,21 @@ export function validateImport(obj, maxVersion = 1) {
   return { ok: true, dump: { data, settings: obj.settings && typeof obj.settings === 'object' ? obj.settings : {} } };
 }
 export const clamp01 = (x) => (Number.isFinite(x) ? Math.min(1, Math.max(0, x)) : 0);
+
+// ---------- Programmation de la semaine ----------
+export const DAY_LETTERS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+export const DAY_NAMES = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+/** Les 7 jours (lundi→dimanche) de la semaine décalée de `offset` semaines, avec séances prévues et faites. */
+export function weekDays(plans, sessions, now, offset = 0) {
+  const w0 = addDays(startOfWeek(now), 7 * offset); const today = dayKey(now);
+  return Array.from({ length: 7 }, (_, i) => {
+    const ts = addDays(w0, i); const key = dayKey(ts);
+    return { i, ts, key, today: key === today, plans: plans.filter((p) => p.day === key), sessions: sessions.filter((s) => isSess(s) && dayKey(s.at) === key) };
+  });
+}
+export function planStatus(plan, now) {
+  if (plan.sessionId) return 'done';
+  const t = dayKey(now); return plan.day < t ? 'missed' : plan.day === t ? 'today' : 'upcoming';
+}
+export const plannedLoad = (plans) => plans.reduce((t, p) => t + (p.duration || 0) * (p.rpe || 0), 0);
+export const PLAN_LABELS = { done: 'Fait', missed: 'Manquée', today: 'Aujourd’hui', upcoming: 'À venir' };

@@ -1,7 +1,7 @@
 // Stockage local : IndexedDB en écriture immédiate, cache mémoire pour des lectures instantanées.
-export const COLLECTIONS = ['sessions', 'shotSeries', 'exercises', 'templates', 'tests', 'testResults', 'wellness', 'pains', 'goals'];
+export const COLLECTIONS = ['sessions', 'shotSeries', 'exercises', 'templates', 'tests', 'testResults', 'wellness', 'pains', 'goals', 'plans'];
 export const DB_NAME = 'athleteos';
-export const DB_VERSION = 1;
+export const DB_VERSION = 2;
 export const FORMAT_VERSION = 1;
 
 export const uid = () =>
@@ -28,11 +28,13 @@ function openDB() {
       // Migrations explicites : une branche par version, jamais de suppression de données.
       if (e.oldVersion < 1) {
         for (const c of COLLECTIONS) {
+          if (c === 'plans') continue;
           const s = d.createObjectStore(c, { keyPath: 'id' });
           if (c === 'sessions' || c === 'shotSeries' || c === 'pains' || c === 'testResults') s.createIndex('at', 'at');
         }
         d.createObjectStore('settings', { keyPath: 'key' });
       }
+      if (e.oldVersion < 2) d.createObjectStore('plans', { keyPath: 'id' });
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
@@ -134,7 +136,7 @@ export function setSetting(k, v) {
 export const allSettings = () => ({ ...settings });
 
 /** Suppression en cascade ; renvoie un instantané pour pouvoir annuler. */
-const MAP = { session: 'sessions', series: 'shotSeries', exercise: 'exercises', template: 'templates', result: 'testResults', wellness: 'wellness', pain: 'pains', goal: 'goals' };
+const MAP = { session: 'sessions', series: 'shotSeries', exercise: 'exercises', template: 'templates', result: 'testResults', wellness: 'wellness', pain: 'pains', goal: 'goals', plan: 'plans' };
 export function cascade(kind, id) {
   const snap = [];
   const add = (c, o) => { if (o) snap.push([c, { ...o }]); };
